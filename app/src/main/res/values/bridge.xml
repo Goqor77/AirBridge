@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="bridge_ready">Ready to connect</string>
+  <string name="bridge_retrying">Discovery failed — retrying</string>
+  <string name="bridge_usb_wait">Waiting for USB</string>
+  <string name="bridge_registering">Registering on network…</string>
+  <string name="bridge_instruction">Open Screen Mirroring on your iPhone or iPad.</string>
+  <string name="bridge_connection">Connection</string>
+  <string name="bridge_quality">Quality profile</string>
+  <string name="bridge_pin_on">PIN protection enabled</string>
+  <string name="bridge_pin_off">PIN protection disabled</string>
+  <string name="bridge_same_network">Use the same local network as the sender.</string>
+  <string name="bridge_network_unknown">Network not detected</string>
+  <string name="bridge_performance">Performance · 720p</string>
+  <string name="bridge_balanced">Balanced · 1080p</string>
+  <string name="bridge_cinema">Cinema · 4K</string>
+  <string name="bridge_profile_hint">Changing quality may reconnect the receiver. Actual quality depends on device and sender.</string>
+  <string name="bridge_theme">Appearance</string>
+  <string name="bridge_pin">PIN protection</string>
+  <string name="bridge_boot">Start at boot</string>
+  <string name="bridge_background">Background</string>
+  <string name="bridge_advanced">Advanced settings</string>
+</resources>

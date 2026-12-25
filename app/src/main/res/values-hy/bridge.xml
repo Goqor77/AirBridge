@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="bridge_ready">Պատրաստ է միացման</string>
+  <string name="bridge_retrying">Հայտնաբերման սխալ — կրկին փորձում ենք</string>
+  <string name="bridge_usb_wait">USB-ի սպասում</string>
+  <string name="bridge_registering">Գրանցում ցանցում…</string>
+  <string name="bridge_instruction">Բացեք էկրանի կրկնօրինակումը iPhone-ում կամ iPad-ում։</string>
+  <string name="bridge_connection">Միացում</string>
+  <string name="bridge_quality">Որակի պրոֆիլ</string>
+  <string name="bridge_pin_on">PIN պաշտպանությունը միացված է</string>
+  <string name="bridge_pin_off">PIN պաշտպանությունն անջատված է</string>
+  <string name="bridge_same_network">Օգտագործեք նույն տեղական ցանցը։</string>
+  <string name="bridge_network_unknown">Ցանցը չի հայտնաբերվել</string>
+  <string name="bridge_performance">Արագություն · 720p</string>
+  <string name="bridge_balanced">Հավասարակշռված · 1080p</string>
+  <string name="bridge_cinema">Կինո · 4K</string>
+  <string name="bridge_profile_hint">Որակի փոփոխումը կարող է վերամիացնել ընդունիչը։ Որակը կախված է սարքից։</string>
+  <string name="bridge_theme">Արտաքին տեսք</string>
+  <string name="bridge_pin">PIN պաշտպանություն</string>
+  <string name="bridge_boot">Ինքնագործարկում</string>
+  <string name="bridge_background">Ֆոնային աշխատանք</string>
+  <string name="bridge_advanced">Ընդլայնված կարգավորումներ</string>
+  <string name="tab_overview">Գլխավոր</string>
+  <string name="tab_settings">Կարգավորումներ</string>
+  <string name="tab_logs">Ախտորոշում</string>
+  <string name="server_stopped">Սերվերն անջատված է</string>
+  <string name="error_starting_server">Գործարկման սխալ</string>
+  <string name="btn_start">Գործարկել</string>
+  <string name="btn_stop">Կանգնեցնել</string>
+  <string name="btn_allow">Թույլատրել</string>
+  <string name="local_network_label">Տեղական ցանցի հասանելիություն է պետք</string>
+  <string name="chip_auto">Ավտո</string>
+  <string name="cd_back">Հետ</string>
+  <string name="dialog_pin_title">AirPlay PIN</string>
+  <string name="btn_ok">Լավ</string>
+</resources>
