@@ -34,6 +34,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
 import io.github.jqssun.airplay.MainActivity
 import io.github.jqssun.airplay.Prefs
+import io.github.jqssun.airplay.performance.DevicePerformance
+import io.github.jqssun.airplay.performance.PerformancePolicy
 import io.github.jqssun.airplay.R
 import io.github.jqssun.airplay.changes
 import io.github.jqssun.airplay.get
@@ -428,7 +430,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
         videoRenderer.enforceSdr = prefs[Prefs.ENFORCE_SDR]
         videoRenderer.keyAllowFrameDrop = prefs[Prefs.KEY_ALLOW_FRAME_DROP]
-        videoRenderer.selector.maxOperatingRate = Prefs.forced(prefs[Prefs.OPERATING_RATE])
+        val lite = DevicePerformance.read(this).lite(prefs[Prefs.LITE_MODE])
+        videoRenderer.releasePipelineWhenIdle = lite
+        videoRenderer.selector.maxOperatingRate = PerformancePolicy.operatingRateOverride(lite, Prefs.forced(prefs[Prefs.OPERATING_RATE]))
+        log("Lite mode: ${if (lite) "on" else "off"}")
         videoRenderer.benchmarkLog = prefs[Prefs.BENCHMARK_LOG]
         videoRenderer.benchmarkLogCallback = { msg -> logCallback?.invoke(msg) }
         videoRenderer.scheduledOutputBufferRelease = prefs[Prefs.SCHEDULED_OUTPUT_BUFFER_RELEASE]
@@ -541,6 +546,13 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         if (foregroundStarted) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             foregroundStarted = false
+        }
+    }
+
+    fun refreshDiscovery() {
+        if (_serverState.value == ServerState.RUNNING && !prefs[Prefs.USB_ONLY]) {
+            log("Refreshing network discovery")
+            nsdManager?.refresh()
         }
     }
 

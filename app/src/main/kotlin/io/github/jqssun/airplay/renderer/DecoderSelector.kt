@@ -15,6 +15,8 @@ import android.util.Log
 class DecoderSelector(private val ctx: Context) {
 
     var maxOperatingRate: Boolean? = null
+    private val regularCodecs by lazy { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos }
+    private val allCodecs by lazy { MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos }
 
     private val emulator = Build.HARDWARE == "ranchu" || Build.HARDWARE == "cheets" || Build.BRAND == "Android-x86"
 
@@ -72,7 +74,7 @@ class DecoderSelector(private val ctx: Context) {
     }
 
     fun software(mime: String, w: Int, h: Int): MediaCodecInfo? =
-        MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos.firstOrNull { info ->
+        allCodecs.firstOrNull { info ->
             !info.isEncoder && info.supportsMime(mime) &&
                 (if (Build.VERSION.SDK_INT >= 29) info.isSoftwareOnly
                 else info.name.lowercase().let {
@@ -118,7 +120,7 @@ class DecoderSelector(private val ctx: Context) {
     }
 
     private fun _decoders(mime: String) =
-        MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
+        regularCodecs.filter { info ->
             !info.isEncoder && (Build.VERSION.SDK_INT < 29 || !info.isAlias) &&
                 info.supportsMime(mime) && !_blacklisted(info)
         }

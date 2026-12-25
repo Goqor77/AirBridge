@@ -113,6 +113,7 @@ object Prefs {
     val ADVERTISE_MIRRORING = bool("advertise_mirroring", true, restart = true)
     val ADVERTISE_AUDIO = bool("advertise_audio", true, restart = true)
     val LAUNCH_ON_CONNECT = bool("launch_on_connect", true)
+    val LITE_MODE = tri("lite_mode", restart = true)
     val UI_THEME = str("ui_theme", "studio") { it in setOf("studio", "light", "oled", "apple") }
     val USB_ONLY = bool("usb_only", false, restart = true)
 }

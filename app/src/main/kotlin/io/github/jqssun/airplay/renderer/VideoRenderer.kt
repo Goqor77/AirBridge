@@ -11,7 +11,9 @@ import io.github.jqssun.airplay.renderer.DecoderSelector.Companion.videoCaps
 class VideoRenderer(ctx: Context) {
 
     private val lock = Object()
-    private val pipeline = VideoPipeline()
+    private var pipeline = VideoPipeline()
+    private val outputInfo = MediaCodec.BufferInfo()
+    var releasePipelineWhenIdle = false
     val selector = DecoderSelector(ctx)
     private var avcDecoder: MediaCodecInfo? = null
     private var hevcDecoder: MediaCodecInfo? = null
@@ -87,7 +89,19 @@ class VideoRenderer(ctx: Context) {
     // codec per mirror session; pipeline persists across sessions
     fun startSession() = synchronized(lock) { _resetStats() }
 
-    fun stopSession() = synchronized(lock) { stopCodec() }
+    fun stopSession() = synchronized(lock) {
+        stopCodec()
+        if (releasePipelineWhenIdle) resetPipeline()
+    }
+
+    // Recreate rather than reuse stale GL state. Keep the current display target for the next session.
+    private fun resetPipeline() {
+        pipeline.release()
+        pipeline = VideoPipeline().also {
+            if (videoWidth > 0 && videoHeight > 0) it.setVideoSize(videoWidth, videoHeight)
+            it.setDisplaySurface(displaySurface)
+        }
+    }
 
     private fun _resetStats() {
         fps = 0; bitrateBps = 0; frameCount = 0; codecName = ""
@@ -257,17 +271,15 @@ class VideoRenderer(ctx: Context) {
         _ptsBaseUs = Long.MIN_VALUE
         _wallBaseNs = 0L
         codec?.let {
-            try {
-                it.stop()
-                it.release()
-            } catch (_: Exception) {}
+            runCatching { it.stop() }
+            runCatching { it.release() }
         }
         codec = null
     }
 
     private fun drainOutput() {
         val c = codec ?: return
-        val info = MediaCodec.BufferInfo()
+        val info = outputInfo
         while (true) {
             val idx = c.dequeueOutputBuffer(info, 0)
             if (idx < 0) break
@@ -288,7 +300,7 @@ class VideoRenderer(ctx: Context) {
 
     fun release() = synchronized(lock) {
         stopCodec()
-        pipeline.release()
+        resetPipeline()
         _resetStats()
     }
 

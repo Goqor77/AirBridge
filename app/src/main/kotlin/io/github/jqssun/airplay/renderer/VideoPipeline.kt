@@ -44,6 +44,10 @@ class VideoPipeline {
 
     fun start() = synchronized(lock) {
         if (running) return@synchronized
+        // Previous GL thread has already published stopped after cleanup.
+        hasFrame = false
+        frameAvailable = false
+        displayDirty = true
         running = true
         thread = Thread({ _loop() }, "VideoPipeline").also { it.start() }
         while (inputSurface == null && running) lock.wait()
@@ -63,7 +67,6 @@ class VideoPipeline {
 
     fun release() {
         synchronized(lock) {
-            if (!running) return
             running = false
             lock.notifyAll()
         }
@@ -77,35 +80,42 @@ class VideoPipeline {
             _initGl()
         } catch (e: Exception) {
             Log.e(TAG, "GL init failed", e)
+            runCatching { _releaseGl() }
             synchronized(lock) { running = false; lock.notifyAll() }
             return
         }
-        Matrix.setIdentityM(texMatrix, 0)
-        synchronized(lock) {
-            inputSurface = Surface(surfaceTexture)
-            lock.notifyAll()
-        }
-        while (true) {
-            var newDisplay: Surface? = null
-            var displayChanged = false
-            var doFrame = false
+        try {
+            Matrix.setIdentityM(texMatrix, 0)
             synchronized(lock) {
-                while (running && !frameAvailable && !displayDirty) lock.wait()
-                if (running && displayDirty) {
-                    newDisplay = pendingDisplay
-                    displayChanged = true
-                    displayDirty = false
-                }
-                if (running && frameAvailable) {
-                    frameAvailable = false
-                    doFrame = true
-                }
+                inputSurface = Surface(surfaceTexture)
+                lock.notifyAll()
             }
-            if (!running) break
-            if (displayChanged) _bindDisplay(newDisplay)
-            if (doFrame) _consumeAndDraw()
+            while (true) {
+                var newDisplay: Surface? = null
+                var displayChanged = false
+                var doFrame = false
+                synchronized(lock) {
+                    while (running && !frameAvailable && !displayDirty) lock.wait()
+                    if (running && displayDirty) {
+                        newDisplay = pendingDisplay
+                        displayChanged = true
+                        displayDirty = false
+                    }
+                    if (running && frameAvailable) {
+                        frameAvailable = false
+                        doFrame = true
+                    }
+                }
+                if (!running) break
+                if (displayChanged) _bindDisplay(newDisplay)
+                if (doFrame) _consumeAndDraw()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "GL render failed", e)
+        } finally {
+            runCatching { _releaseGl() }
+            synchronized(lock) { running = false; lock.notifyAll() }
         }
-        _releaseGl()
     }
 
     private fun _bindDisplay(surface: Surface?) {
@@ -135,6 +145,7 @@ class VideoPipeline {
             // no display: keep consuming so decoder doesn't stall
             egl.makeCurrent()
             st.updateTexImage()
+            st.getTransformMatrix(texMatrix)
             hasFrame = true
             return
         }
@@ -206,13 +217,13 @@ class VideoPipeline {
     }
 
     private fun _releaseGl() {
-        surfaceTexture?.release()
+        runCatching { surfaceTexture?.release() }
         surfaceTexture = null
-        inputSurface?.release()
+        runCatching { inputSurface?.release() }
         inputSurface = null
         egl?.let {
-            if (window != EGL14.EGL_NO_SURFACE) it.destroySurface(window)
-            it.close()
+            if (window != EGL14.EGL_NO_SURFACE) runCatching { it.destroySurface(window) }
+            runCatching { it.close() }
         }
         egl = null
         window = EGL14.EGL_NO_SURFACE

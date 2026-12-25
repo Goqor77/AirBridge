@@ -20,4 +20,18 @@
   <string name="bridge_boot">Start at boot</string>
   <string name="bridge_background">Background</string>
   <string name="bridge_advanced">Advanced settings</string>
+  <string name="bridge_connected">Connected</string>
+  <string name="bridge_offline">No local network — waiting</string>
+  <string name="bridge_refresh">Refresh discovery</string>
+  <string name="bridge_name">Receiver name</string>
+  <string name="bridge_cancel">Cancel</string>
+  <string name="bridge_connections">Sessions: %1$d</string>
+  <string name="bridge_lite">Lite mode</string>
+  <string name="bridge_lite_on">On</string>
+  <string name="bridge_lite_off">Off</string>
+  <string name="bridge_lite_active">Lite mode active</string>
+  <string name="bridge_lite_inactive">Lite mode inactive</string>
+  <string name="bridge_lite_hint">Auto enables Lite on 32-bit processes or Android low-RAM devices. Disables idle animation, frees video resources after mirroring and reduces UI polling. Changing mode may reconnect AirPlay.</string>
+  <string name="bridge_lite_recommend">Use recommended 720p / 30 FPS</string>
+  <string name="bridge_process_bits">Process: %1$d-bit</string>
 </resources>

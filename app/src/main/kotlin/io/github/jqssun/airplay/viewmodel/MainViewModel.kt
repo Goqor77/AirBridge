@@ -121,6 +121,16 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
 
     fun <T : Any> set(p: Pref<T>, v: T) { p.write(prefs, v) }
 
+    fun setQualityProfile(size: String, fps: Int, performance: Boolean) {
+        if (!Prefs.RESOLUTION.valid(size) || !Prefs.MAX_FPS.valid(fps)) return
+        prefs.edit()
+            .putString(Prefs.RESOLUTION.key, size)
+            .putInt(Prefs.MAX_FPS.key, fps)
+            .putBoolean(Prefs.LOW_LATENCY.key, performance)
+            .putString(Prefs.H265.key, if (performance) Prefs.OFF else Prefs.AUTO)
+            .apply()
+    }
+
     private val _debugInfo = MutableStateFlow(DebugInfo())
     val debugInfo: StateFlow<DebugInfo> = _debugInfo.asStateFlow()
 
@@ -274,6 +284,8 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     fun startServer() {
         service?.startServer()
     }
+
+    fun refreshDiscovery() { service?.refreshDiscovery() }
 
     fun stopServer() {
         service?.stopServer()

@@ -33,4 +33,18 @@
   <string name="cd_back">Назад</string>
   <string name="dialog_pin_title">PIN AirPlay</string>
   <string name="btn_ok">ОК</string>
+  <string name="bridge_connected">Подключено</string>
+  <string name="bridge_offline">Нет локальной сети — ожидание</string>
+  <string name="bridge_refresh">Обновить обнаружение</string>
+  <string name="bridge_name">Имя приёмника</string>
+  <string name="bridge_cancel">Отмена</string>
+  <string name="bridge_connections">Сеансов: %1$d</string>
+  <string name="bridge_lite">Облегчённый режим</string>
+  <string name="bridge_lite_on">Вкл.</string>
+  <string name="bridge_lite_off">Выкл.</string>
+  <string name="bridge_lite_active">Lite Mode включён</string>
+  <string name="bridge_lite_inactive">Lite Mode выключен</string>
+  <string name="bridge_lite_hint">Авто включает Lite для 32-битного процесса или устройств low-RAM. Отключает анимацию ожидания, освобождает видеоресурсы после трансляции и снижает частоту опроса интерфейса. Смена режима может прервать подключение.</string>
+  <string name="bridge_lite_recommend">Выбрать рекомендуемые 720p / 30 FPS</string>
+  <string name="bridge_process_bits">Процесс: %1$d бит</string>
 </resources>

@@ -33,8 +33,8 @@ android {
         applicationId = "io.github.hamato.yoshi.airbridge"
         minSdk = 23
         targetSdk = 37
-        versionCode = 100
-        versionName = "1.0.0"
+        versionCode = 120
+        versionName = "1.2.0"
 
         externalNativeBuild {
             cmake {

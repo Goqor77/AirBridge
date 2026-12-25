@@ -33,4 +33,18 @@
   <string name="cd_back">Հետ</string>
   <string name="dialog_pin_title">AirPlay PIN</string>
   <string name="btn_ok">Լավ</string>
+  <string name="bridge_connected">Միացված է</string>
+  <string name="bridge_offline">Տեղական ցանց չկա — սպասում</string>
+  <string name="bridge_refresh">Թարմացնել հայտնաբերումը</string>
+  <string name="bridge_name">Ընդունիչի անունը</string>
+  <string name="bridge_cancel">Չեղարկել</string>
+  <string name="bridge_connections">Միացումներ՝ %1$d</string>
+  <string name="bridge_lite">Թեթև ռեժիմ</string>
+  <string name="bridge_lite_on">Միացնել</string>
+  <string name="bridge_lite_off">Անջատել</string>
+  <string name="bridge_lite_active">Lite ռեժիմը միացված է</string>
+  <string name="bridge_lite_inactive">Lite ռեժիմն անջատված է</string>
+  <string name="bridge_lite_hint">Ավտո ռեժիմը միանում է 32-բիթանոց գործընթացի կամ քիչ RAM ունեցող սարքերի համար։ Անջատում է սպասման անիմացիան, ազատում տեսանյութի ռեսուրսները և նվազեցնում միջերեսի հարցումների հաճախականությունը։ Փոփոխումը կարող է ընդհատել կապը։</string>
+  <string name="bridge_lite_recommend">Ընտրել առաջարկվող 720p / 30 FPS</string>
+  <string name="bridge_process_bits">Գործընթաց՝ %1$d բիթ</string>
 </resources>
