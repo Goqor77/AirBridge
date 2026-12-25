@@ -1,47 +1,35 @@
 name: Build AirBridge APK
-
 on:
   push:
     branches: [main, master]
     tags: ['v*']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-24.04
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-
       - name: Install Android SDK and NDK
-        run: |
-          sdkmanager "platforms;android-37.0" "ndk;27.0.12077973" "cmake;3.22.1"
-
+        run: sdkmanager "platforms;android-37.0" "ndk;27.0.12077973" "cmake;3.22.1"
       - name: Restore native dependencies
         run: bash scripts/bootstrap-native.sh
-
       - name: Build universal APK
         run: bash gradlew assembleDebug --stacktrace
-
       - name: Verify architectures
         run: python3 scripts/check-apk.py app/build/outputs/apk/debug/app-debug.apk
-
       - name: Upload AirBridge APK
         uses: actions/upload-artifact@v4
         with:
-          name: AirBridge-universal-debug
+          name: AirBridge-1.2.0-universal-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
