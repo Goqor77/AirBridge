@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_title">Google Cast · Նախնական տարբերակ</string>
+    <string name="cast_hint">Պաշտոնական Cast Connect․ անհրաժեշտ են ներկառուցված Google Cast, գրանցված հավելված և համատեղելի ուղարկող։</string>
+    <string name="cast_open">Բացել Cast ընդունիչը</string>
+    <string name="cast_ready">Ընդունիչը գործարկված է․ սպասում է գրանցված ուղարկողին</string>
+    <string name="cast_unavailable">Cast-ը հասանելի չէ․ ստուգեք Google ծառայությունները, գրանցումը և ցանցի թույլտվությունը։</string>
+    <string name="cast_stop_airplay">Նախ կանգնեցրեք AirPlay-ը, ապա նորից բացեք Cast-ը։</string>
+    <string name="cast_playback_error">Չհաջողվեց նվագարկել մեդիան</string>
+    <string name="cast_buffering">Բուֆերացում</string>
+    <string name="cast_playing">Նվագարկվում է</string>
+    <string name="cast_paused">Դադար կամ ավարտ</string>
+    <string name="cast_play_pause">Նվագարկել / դադար</string>
+    <string name="cast_rewind">−10 վրկ</string>
+    <string name="cast_forward">+10 վրկ</string>
+    <string name="cast_stop">Կանգնեցնել</string>
+    <string name="cast_exit">Ելք</string>
+</resources>

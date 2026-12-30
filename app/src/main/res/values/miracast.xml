@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mira_title">Miracast · System receiver</string>
+    <string name="mira_limit">Uses the receiver built into your TV firmware. AirBridge does not implement a standalone Miracast receiver.</string>
+    <string name="mira_direct_yes">Wi-Fi Direct: supported (not proof of Miracast support)</string>
+    <string name="mira_direct_no">Wi-Fi Direct: not reported by firmware</string>
+    <string name="mira_wifi_on">Wi-Fi: enabled</string>
+    <string name="mira_wifi_off">Wi-Fi: off or unavailable</string>
+    <string name="mira_stop_airplay">Stop AirPlay before opening a receiver.</string>
+    <string name="mira_none">No likely receiver found. You can inspect the other system apps.</string>
+    <string name="mira_found">Possible receiver activities: %1$d. Compatibility is not verified.</string>
+    <string name="mira_wifi_settings">Open Wi-Fi settings</string>
+    <string name="mira_hide_all">Show likely receivers only</string>
+    <string name="mira_show_all">Show all launchable system apps</string>
+    <string name="mira_sender_hint">Open the TV receiver, then use Win + K on Windows or Smart View on a compatible Android phone.</string>
+    <string name="mira_back">Back</string>
+    <string name="mira_confirm">Open this system app? It may not be a Miracast receiver. Follow the firmware prompts.</string>
+    <string name="mira_launch_error">Unable to open this system app.</string>
+    <string name="mira_open">Open Miracast tools</string>
+</resources>

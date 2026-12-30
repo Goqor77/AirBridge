@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mira_title">Miracast · Համակարգային ընդունիչ</string>
+    <string name="mira_limit">Օգտագործվում է հեռուստացույցի ներկառուցված ընդունիչը։ AirBridge-ը չունի ինքնուրույն Miracast ընդունիչ։</string>
+    <string name="mira_direct_yes">Wi-Fi Direct. աջակցվում է (սա չի հաստատում Miracast-ի աջակցությունը)</string>
+    <string name="mira_direct_no">Wi-Fi Direct. համակարգը չի հայտնում աջակցության մասին</string>
+    <string name="mira_wifi_on">Wi-Fi. միացված է</string>
+    <string name="mira_wifi_off">Wi-Fi. անջատված է կամ անհասանելի</string>
+    <string name="mira_stop_airplay">Մինչ ընդունիչը բացելը կանգնեցրեք AirPlay-ը։</string>
+    <string name="mira_none">Հավանական ընդունիչ չի գտնվել։ Կարող եք ստուգել մյուս համակարգային հավելվածները։</string>
+    <string name="mira_found">Հավանական ընդունիչներ՝ %1$d։ Համատեղելիությունը հաստատված չէ։</string>
+    <string name="mira_wifi_settings">Բացել Wi-Fi կարգավորումները</string>
+    <string name="mira_hide_all">Միայն հավանական ընդունիչները</string>
+    <string name="mira_show_all">Ցուցադրել գործարկելի համակարգային հավելվածները</string>
+    <string name="mira_sender_hint">Բացեք հեռուստացույցի ընդունիչը, ապա Windows-ում սեղմեք Win + K կամ համատեղելի Android-ում բացեք Smart View։</string>
+    <string name="mira_back">Հետ</string>
+    <string name="mira_confirm">Բացե՞լ համակարգային հավելվածը։ Այն կարող է Miracast ընդունիչ չլինել։ Հետևեք համակարգի ցուցումներին։</string>
+    <string name="mira_launch_error">Չհաջողվեց բացել համակարգային հավելվածը։</string>
+    <string name="mira_open">Բացել Miracast գործիքները</string>
+</resources>

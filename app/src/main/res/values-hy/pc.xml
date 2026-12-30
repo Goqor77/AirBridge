@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_title">PC Mirror (փորձնական)</string>
+    <string name="pc_hint">Նախ կանգնեցրեք AirPlay-ը։ Բացեք PC Mirror-ը, գործարկեք ընդունիչը և Windows-ում մուտքագրեք TV-ի հասցեն ու կոդը։</string>
+    <string name="pc_open">Բացել PC Mirror-ը</string>
+    <string name="pc_stopped">Ընդունիչը կանգնեցված է</string>
+    <string name="pc_warning">Միայն վստահելի տեղական ցանցում։ Գաղտնագրված փոխանցում, փորձնական ձայն։</string>
+    <string name="pc_no_network">Տեղական IPv4 հասցե չկա</string>
+    <string name="pc_starting">Ընդունիչի գործարկում…</string>
+    <string name="pc_address">TV հասցե՝ %1$s:%2$d    Կոդ՝ %3$s</string>
+    <string name="pc_waiting">Windows-ի սպասում</string>
+    <string name="pc_connected">Միացված է</string>
+    <string name="pc_streaming">Հիմնական էկրանի փոխանցում · Կանգնեցնել՝ անջատելու համար</string>
+    <string name="pc_ended">Կապն ավարտված է։ Նոր կոդի համար կրկին գործարկեք։</string>
+    <string name="pc_error">Չհաջողվեց բացել ընդունիչը։ Ստուգեք տեղական ցանցի հասանելիությունը և 47831 պորտը։</string>
+</resources>
