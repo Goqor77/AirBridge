@@ -35,7 +35,7 @@ import io.github.jqssun.airplay.viewmodel.LocalNetworkAccess
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun BridgeHome(vm: MainViewModel, onLocalNetwork: () -> Unit, onSettings: () -> Unit, onDiagnostics: () -> Unit) {
+internal fun BridgeHome(vm: MainViewModel, onLocalNetwork: () -> Unit, onSettings: () -> Unit, onDiagnostics: () -> Unit, onDevices: () -> Unit) {
     val state by vm.serverState.collectAsState()
     val discovery by vm.discoveryStatus.collectAsState()
     val name by vm.pref(Prefs.SERVER_NAME).collectAsState()
@@ -45,9 +45,13 @@ internal fun BridgeHome(vm: MainViewModel, onLocalNetwork: () -> Unit, onSetting
     val fps by vm.pref(Prefs.MAX_FPS).collectAsState()
     val usbOnly by vm.pref(Prefs.USB_ONLY).collectAsState()
     val connections by vm.connectionCount.collectAsState()
+    val motion by vm.pref(Prefs.UI_MOTION).collectAsState()
+    val dimMin by vm.pref(Prefs.IDLE_DIM_MIN).collectAsState()
+    val pinCode by vm.pinCode.collectAsState()
     val ready = state == ServerState.RUNNING && discovery in setOf("ready", "usb_ready")
     val running = state == ServerState.RUNNING
     val context = LocalContext.current
+    val appVersion = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }.getOrDefault("") }
     var networkDetails by remember { mutableStateOf(networkInfo(context)) }
     val liteMode by vm.pref(Prefs.LITE_MODE).collectAsState()
     val device = remember(context) { DevicePerformance.read(context) }
@@ -55,6 +59,7 @@ internal fun BridgeHome(vm: MainViewModel, onLocalNetwork: () -> Unit, onSetting
     LaunchedEffect(lite) { while (true) { networkDetails = networkInfo(context); delay(PerformancePolicy.networkDisplayIntervalMs(lite)) } }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocusUntilLanded() }
+    IdleDim(dimMin, ready && connections == 0 && pinCode == null)
     val status = when {
         network != LocalNetworkAccess.GRANTED -> R.string.local_network_label
         state == ServerState.ERROR -> R.string.error_starting_server
@@ -71,14 +76,14 @@ internal fun BridgeHome(vm: MainViewModel, onLocalNetwork: () -> Unit, onSetting
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Cast, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
             Spacer(Modifier.width(12.dp))
-            Column { Text("AirBridge", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold); Text("Hamato Yoshi · 1.2.0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Column { Text("AirBridge", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold); Text("Hamato Yoshi · $appVersion", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(Modifier.weight(1f))
             Text(stringResource(status), color = accent, style = MaterialTheme.typography.labelLarge)
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Card(Modifier.weight(1.35f).fillMaxHeight(), shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    val ring = if (ready && !lite && connections == 0) {
+                    val ring = if (ready && motion && !lite && connections == 0) {
                         val transition = rememberInfiniteTransition(label = "airbridge")
                         val pulse by transition.animateFloat(0.3f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "pulse")
                         pulse
@@ -118,6 +123,7 @@ internal fun BridgeHome(vm: MainViewModel, onLocalNetwork: () -> Unit, onSetting
             Button(onClick = { if (network != LocalNetworkAccess.GRANTED) onLocalNetwork() else if (running) vm.stopServer() else vm.startServer() }, modifier = Modifier.weight(1f).dpadFocus().focusRequester(focus)) {
                 Icon(if (running) Icons.Default.Stop else Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text(stringResource(if (network != LocalNetworkAccess.GRANTED) R.string.btn_allow else if (running) R.string.btn_stop else R.string.btn_start))
             }
+            FilledTonalButton(onClick = onDevices, modifier = Modifier.weight(1f).dpadFocus()) { Icon(Icons.Default.Devices, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.bridge_devices), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             FilledTonalButton(onClick = onSettings, modifier = Modifier.weight(1f).dpadFocus()) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.tab_settings)) }
             FilledTonalButton(onClick = onDiagnostics, modifier = Modifier.weight(1f).dpadFocus()) { Icon(Icons.Default.Info, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.tab_logs)) }
         }
@@ -165,6 +171,12 @@ internal fun BridgeSettings(vm: MainViewModel) {
     val h265 by vm.pref(Prefs.H265).collectAsState()
     val serverName by vm.pref(Prefs.SERVER_NAME).collectAsState()
     val liteMode by vm.pref(Prefs.LITE_MODE).collectAsState()
+    val latencyMode by vm.pref(Prefs.LATENCY_MODE).collectAsState()
+    val motion by vm.pref(Prefs.UI_MOTION).collectAsState()
+    val dim by vm.pref(Prefs.IDLE_DIM_MIN).collectAsState()
+    val seek by vm.pref(Prefs.REMOTE_SEEK_SECONDS).collectAsState()
+    var confirmNoPin by remember { mutableStateOf(false) }
+    if (confirmNoPin) AlertDialog(onDismissRequest = { confirmNoPin = false }, title = { Text(stringResource(R.string.bridge_disable_pin)) }, text = { Text(stringResource(R.string.bridge_disable_pin_warning)) }, confirmButton = { TextButton(onClick = { vm.set(Prefs.REQUIRE_PIN, false); confirmNoPin = false }, modifier = Modifier.dpadFocus()) { Text(stringResource(R.string.btn_ok)) } }, dismissButton = { TextButton(onClick = { confirmNoPin = false }, modifier = Modifier.dpadFocus()) { Text(stringResource(R.string.bridge_cancel)) } })
     val context = LocalContext.current
     val device = remember(context) { DevicePerformance.read(context) }
     var editingName by remember { mutableStateOf(false) }
@@ -206,6 +218,13 @@ internal fun BridgeSettings(vm: MainViewModel) {
         if (device.lite(Prefs.AUTO) && (res != "1280x720" || fps != 30)) {
             OutlinedButton(onClick = { vm.setQualityProfile("1280x720", 30, true) }, modifier = Modifier.dpadFocus()) { Text(stringResource(R.string.bridge_lite_recommend)) }
         }
+        Text(stringResource(R.string.bridge_latency), style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("custom" to R.string.bridge_latency_custom, "fast" to R.string.bridge_latency_fast, "balanced" to R.string.bridge_latency_balanced, "stable" to R.string.bridge_latency_stable).forEach { (key, label) ->
+                FilterChip(selected = latencyMode == key, onClick = { vm.set(Prefs.LATENCY_MODE, key) }, label = { Text(stringResource(label)) }, modifier = Modifier.dpadFocus())
+            }
+        }
+        Text(stringResource(R.string.bridge_latency_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.bridge_theme), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("studio" to "Studio Dark", "light" to "Studio Light", "oled" to "OLED Black", "apple" to "Apple Style").forEach { (key, label) ->
@@ -213,11 +232,22 @@ internal fun BridgeSettings(vm: MainViewModel) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = pin, onClick = { vm.set(Prefs.REQUIRE_PIN, !pin) }, label = { Text(stringResource(R.string.bridge_pin)) }, modifier = Modifier.dpadFocus())
+            FilterChip(selected = pin, onClick = { if (pin) confirmNoPin = true else vm.set(Prefs.REQUIRE_PIN, true) }, label = { Text(stringResource(R.string.bridge_pin)) }, modifier = Modifier.dpadFocus())
             FilterChip(selected = auto, onClick = { vm.set(Prefs.BOOT_AUTO_START, !auto) }, label = { Text(stringResource(R.string.bridge_boot)) }, modifier = Modifier.dpadFocus())
             FilterChip(selected = background, onClick = { vm.set(Prefs.RUN_IN_BACKGROUND, !background) }, label = { Text(stringResource(R.string.bridge_background)) }, modifier = Modifier.dpadFocus())
         }
+        Text(stringResource(R.string.bridge_motion), style = MaterialTheme.typography.titleMedium)
+        FilterChip(selected = motion, onClick = { vm.set(Prefs.UI_MOTION, !motion) }, label = { Text(stringResource(R.string.bridge_motion)) }, modifier = Modifier.dpadFocus())
+        Text(stringResource(R.string.bridge_dim), style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0, 2, 5, 10).forEach { value -> FilterChip(selected = dim == value, onClick = { vm.set(Prefs.IDLE_DIM_MIN, value) }, label = { Text(if (value == 0) stringResource(R.string.bridge_off) else "$value min") }, modifier = Modifier.dpadFocus()) }
+        }
+        Text(stringResource(R.string.bridge_seek), style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(5, 10, 15, 30).forEach { value -> FilterChip(selected = seek == value, onClick = { vm.set(Prefs.REMOTE_SEEK_SECONDS, value) }, label = { Text("$value s") }, modifier = Modifier.dpadFocus()) }
+        }
+        BridgeUpdatePanel()
         FilledTonalButton(onClick = { advanced = true }, modifier = Modifier.dpadFocus()) { Text(stringResource(R.string.bridge_advanced)) }
-        Text("AirBridge 1.2.0 · Hamato Yoshi · GPLv3 · Based on jqssun/android-airplay-server & UxPlay", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("AirBridge 1.8.0 · Hamato Yoshi · GPLv3 · Based on jqssun/android-airplay-server & UxPlay", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

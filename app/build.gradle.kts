@@ -18,23 +18,26 @@ android {
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
-    if (localProps.containsKey("storeFile")) {
+    val envStore = System.getenv("AIRBRIDGE_KEYSTORE")?.takeIf { it.isNotBlank() }
+    val envSigning = envStore != null
+    if (envSigning || localProps.containsKey("storeFile")) {
         signingConfigs {
             create("release") {
-                storeFile = file(localProps.getProperty("storeFile"))
-                storePassword = localProps.getProperty("storePassword")
-                keyAlias = localProps.getProperty("keyAlias")
-                keyPassword = localProps.getProperty("keyPassword")
+                storeFile = file(if (envSigning) envStore!! else localProps.getProperty("storeFile"))
+                storePassword = if (envSigning) System.getenv("AIRBRIDGE_STORE_PASSWORD") else localProps.getProperty("storePassword")
+                keyAlias = if (envSigning) System.getenv("AIRBRIDGE_KEY_ALIAS") else localProps.getProperty("keyAlias")
+                keyPassword = if (envSigning) System.getenv("AIRBRIDGE_KEY_PASSWORD") else localProps.getProperty("keyPassword")
+                require(!storePassword.isNullOrBlank() && !keyAlias.isNullOrBlank() && !keyPassword.isNullOrBlank()) { "Incomplete signing configuration" }
             }
         }
     }
 
     defaultConfig {
         applicationId = "io.github.hamato.yoshi.airbridge"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
-        versionCode = 120
-        versionName = "1.2.0"
+        versionCode = 320
+        versionName = "3.2.0"
 
         externalNativeBuild {
             cmake {
@@ -52,6 +55,7 @@ android {
 
     buildTypes {
         debug {
+            if (envSigning) signingConfig = signingConfigs.getByName("release")
             ndk { abiFilters += allAbis }
         }
         release {
@@ -112,6 +116,8 @@ tasks.configureEach {
 }
 
 dependencies {
+    implementation("com.google.android.gms:play-services-cast-tv:21.1.1")
+    implementation("com.google.android.gms:play-services-cast:23.0.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime)

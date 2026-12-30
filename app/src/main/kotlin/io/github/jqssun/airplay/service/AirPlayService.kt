@@ -382,6 +382,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     private fun _startServerInternal(ensureServiceStarted: Boolean) {
         if (_serverState.value == ServerState.RUNNING) return
+        if (io.github.jqssun.airplay.castconnect.CastRuntime.foreground) return
         if (!hasLocalNetwork()) {
             log("Local network permission denied")
             _failStart()
@@ -417,6 +418,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             _failStart()
             return
         }
+        audioRenderer.updateConfig(readAudioConfig(prefs))
         audioRenderer.attachEngine(nativeHandle)
 
         // apply settings from preferences
@@ -436,7 +438,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         log("Lite mode: ${if (lite) "on" else "off"}")
         videoRenderer.benchmarkLog = prefs[Prefs.BENCHMARK_LOG]
         videoRenderer.benchmarkLogCallback = { msg -> logCallback?.invoke(msg) }
-        videoRenderer.scheduledOutputBufferRelease = prefs[Prefs.SCHEDULED_OUTPUT_BUFFER_RELEASE]
+        val latencyMode = prefs[Prefs.LATENCY_MODE]
+        videoRenderer.scheduledOutputBufferRelease = io.github.jqssun.airplay.renderer.LatencyPolicy.scheduled(latencyMode, prefs[Prefs.SCHEDULED_OUTPUT_BUFFER_RELEASE])
+        videoRenderer.maxScheduleLeadMs = io.github.jqssun.airplay.renderer.LatencyPolicy.maxLeadMs(latencyMode)
+        log("Latency mode: $latencyMode")
         NativeBridge.nativeSetH265Enabled(nativeHandle, h265)
         NativeBridge.nativeSetCodecs(nativeHandle, alac, aac)
         val advertiseVideo = prefs[Prefs.ADVERTISE_VIDEO]
@@ -488,6 +493,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             nsdManager?.register(services)
         }
 
+        castAirPlayRunning = true
         _serverState.value = ServerState.RUNNING
         if (ensureServiceStarted) {
             ContextCompat.startForegroundService(this, Intent(this, AirPlayService::class.java))
@@ -542,6 +548,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         nsdManager = null
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
+        castAirPlayRunning = false
         _serverState.value = ServerState.ERROR
         if (foregroundStarted) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -561,6 +568,11 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         foregroundStarted = false
         stopSelf()
+    }
+
+    fun resetPairing() {
+        // Native registration cache and per-run PIN are recreated on server restart.
+        _restartServer()
     }
 
     private fun _restartServer() {
@@ -597,6 +609,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _trackInfo.value = TrackInfo()
         _positionMs.value = 0
         _durationMs.value = 0
+        castAirPlayRunning = false
         _serverState.value = ServerState.STOPPED
         _discoveryStatus.value = "idle"
         _lastPin = null
@@ -606,6 +619,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _clientVolDriveEnd()
         _applyClientVol()
         _refreshDacpPlayer()
+        io.github.jqssun.airplay.security.SessionHistory.record(this, "stop", 0)
         log("Server stopped")
     }
 
@@ -707,7 +721,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         airPlayVideoPlayer.play(location, startPositionSeconds)
         // claim media-button routing for keys that arrive as media-session events
         mediaSession?.isActive = true
-        log("AirPlay Video play: $location @ ${startPositionSeconds}s")
+        log("AirPlay Video play @ ${startPositionSeconds}s")
     }
 
     override fun onVideoScrub(positionSeconds: Float) {
@@ -840,6 +854,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     override fun onConnectionInit() {
         val firstConnection = _connectionCount.value == 0
         _connectionCount.value++
+        io.github.jqssun.airplay.security.SessionHistory.record(this, "open", _connectionCount.value)
         log("Sender connected (${_connectionCount.value})")
         if (firstConnection && shouldLaunchOnConnect()) launchMainActivity()
     }
@@ -872,10 +887,12 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             _refreshDacpPlayer()
             _updateMediaNotification()
         }
+        io.github.jqssun.airplay.security.SessionHistory.record(this, "close", _connectionCount.value)
         log("Sender disconnected (${_connectionCount.value})")
     }
 
     override fun onConnectionReset(reason: Int) {
+        io.github.jqssun.airplay.security.SessionHistory.record(this, "reset", _connectionCount.value)
         log("Connection reset: $reason")
     }
 
@@ -1060,6 +1077,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         videoFrames = videoRenderer.frameCount,
         droppedFrames = videoRenderer.droppedFrames,
         framePacingJitterUs = videoRenderer.framePacingJitterUs,
+        pacingResets = videoRenderer.pacingResets,
         audioCodec = audioRenderer.codecLabel,
         serverVolume = 100 * audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) / _serverVolMax(),
         clientVolume = (100 * clientVolume()).roundToInt(),
@@ -1159,6 +1177,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentIntent(pi)
             .setOngoing(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
 
         if (isAudio) {
             builder.setContentTitle(info.title).setContentText(info.artist).setSubText(info.album)
@@ -1177,7 +1196,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         } else {
             if (_lastPin != null) {
                 builder.setContentTitle(getString(R.string.notification_pin_title))
-                    .setContentText(getString(R.string.notification_pin_text, _lastPin))
+                    .setContentText(getString(R.string.bridge_pin_private))
             } else {
                 builder.setContentTitle(getString(R.string.notification_title))
                     .setContentText(getString(R.string.notification_text))
@@ -1221,6 +1240,8 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     companion object {
+        @Volatile var castAirPlayRunning = false
+            private set
         private const val TAG = "AirPlayService"
         private const val CLIENT_VOL_EPS = 0.033f
         private const val CLIENT_VOL_MAX_STEPS = 32

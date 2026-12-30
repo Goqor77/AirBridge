@@ -101,7 +101,7 @@ object Prefs {
     val MAX_FPS = int("max_fps", 60, 1..Int.MAX_VALUE, restart = true)
     val OVERSCANNED = bool("overscanned", false, restart = true)
     val REQUIRE_PIN = bool("require_pin", true, restart = true)
-    val ALLOW_NEW_CONN = bool("allow_new_conn", true, restart = true)
+    val ALLOW_NEW_CONN = bool("allow_new_conn", false, restart = true)
     val AUDIO_LATENCY_MS = int("audio_latency_ms", -1, -1..1000, restart = true)
     val DEBUG_ENABLED = bool("debug_enabled", false)
     val DEVELOPER_OPTIONS = bool("developer_options", false)
@@ -113,7 +113,11 @@ object Prefs {
     val ADVERTISE_MIRRORING = bool("advertise_mirroring", true, restart = true)
     val ADVERTISE_AUDIO = bool("advertise_audio", true, restart = true)
     val LAUNCH_ON_CONNECT = bool("launch_on_connect", true)
+    val LATENCY_MODE = str("latency_mode", "custom", restart = true) { it in io.github.jqssun.airplay.renderer.LatencyPolicy.modes }
     val LITE_MODE = tri("lite_mode", restart = true)
     val UI_THEME = str("ui_theme", "studio") { it in setOf("studio", "light", "oled", "apple") }
+    val UI_MOTION = bool("ui_motion", true)
+    val IDLE_DIM_MIN = int("idle_dim_min", 0, 0..30)
+    val REMOTE_SEEK_SECONDS = int("remote_seek_seconds", 10, 5..60)
     val USB_ONLY = bool("usb_only", false, restart = true)
 }

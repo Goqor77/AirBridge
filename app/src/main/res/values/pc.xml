@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_title">PC Mirror (preview)</string>
+    <string name="pc_hint">Stop AirPlay first. Then open PC Mirror, start it and enter the TV address and code in the Windows sender.</string>
+    <string name="pc_open">Open PC Mirror</string>
+    <string name="pc_stopped">Receiver stopped</string>
+    <string name="pc_warning">Private network only. Encrypted screen sharing; optional experimental audio.</string>
+    <string name="pc_no_network">No local IPv4 address</string>
+    <string name="pc_starting">Starting receiver…</string>
+    <string name="pc_address">TV address: %1$s:%2$d    Code: %3$s</string>
+    <string name="pc_waiting">Waiting for Windows</string>
+    <string name="pc_connected">Connected</string>
+    <string name="pc_streaming">Sharing the primary screen · Stop to disconnect</string>
+    <string name="pc_ended">Session ended. Start again for a new code.</string>
+    <string name="pc_error">Could not open receiver. Check local network access and port 47831.</string>
+</resources>

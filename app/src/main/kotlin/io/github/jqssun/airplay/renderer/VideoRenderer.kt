@@ -36,6 +36,8 @@ class VideoRenderer(ctx: Context) {
     var enforceSdr = true
     var keyAllowFrameDrop = true
     var scheduledOutputBufferRelease = true
+    var maxScheduleLeadMs = 40L
+    @Volatile var pacingResets = 0L; private set
     var benchmarkLog = false
     var benchmarkLogCallback: ((String) -> Unit)? = null
     private var _framesThisSec = 0
@@ -46,8 +48,7 @@ class VideoRenderer(ctx: Context) {
     private var _frameIntervalCount = 0
     private var _lastOutputFrameNs = 0L
     // anchors that map decoder PTS (us) to System.nanoTime() for scheduled rendering
-    private var _ptsBaseUs = Long.MIN_VALUE
-    private var _wallBaseNs = 0L
+    private val framePacer = FramePacer()
 
     fun setResolution(w: Int, h: Int) = synchronized(lock) {
         if (w == videoWidth && h == videoHeight) return@synchronized
@@ -107,10 +108,13 @@ class VideoRenderer(ctx: Context) {
         fps = 0; bitrateBps = 0; frameCount = 0; codecName = ""
         droppedFrames = 0; framePacingJitterUs = 0
         _framesThisSec = 0; _bytesThisSec = 0
+        _lastStatReset = android.os.SystemClock.elapsedRealtime()
+        pacingResets = 0
+        framePacer.reset()
     }
 
     private fun _updateStats(size: Int) {
-        val now = System.currentTimeMillis()
+        val now = android.os.SystemClock.elapsedRealtime()
         if (now - _lastStatReset >= 1000) {
             fps = _framesThisSec
             bitrateBps = _bytesThisSec * 8
@@ -268,8 +272,7 @@ class VideoRenderer(ctx: Context) {
         _frameIntervalIdx = 0
         _frameIntervalCount = 0
         _lastOutputFrameNs = 0L
-        _ptsBaseUs = Long.MIN_VALUE
-        _wallBaseNs = 0L
+        framePacer.reset()
         codec?.let {
             runCatching { it.stop() }
             runCatching { it.release() }
@@ -282,16 +285,14 @@ class VideoRenderer(ctx: Context) {
         val info = outputInfo
         while (true) {
             val idx = c.dequeueOutputBuffer(info, 0)
+            if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED || idx == MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED) continue
             if (idx < 0) break
             _recordOutputFrameTime()
             if (scheduledOutputBufferRelease) {
-                // schedule frame at VSYNC matching its NTP presentation time
-                val ptsUs = info.presentationTimeUs
-                if (_ptsBaseUs == Long.MIN_VALUE) {
-                    _ptsBaseUs = ptsUs
-                    _wallBaseNs = System.nanoTime()
-                }
-                c.releaseOutputBuffer(idx, _wallBaseNs + (ptsUs - _ptsBaseUs) * 1000L)
+                val before = framePacer.resets
+                val at = framePacer.releaseAt(info.presentationTimeUs, System.nanoTime(), maxScheduleLeadMs)
+                pacingResets += framePacer.resets - before
+                c.releaseOutputBuffer(idx, at)
             } else {
                 c.releaseOutputBuffer(idx, true)
             }

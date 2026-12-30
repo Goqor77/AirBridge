@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlna_airplay">Apple AirPlay</string>
+    <string name="dlna_title">DLNA / UPnP (preview)</string>
+    <string name="dlna_hint">Stop AirPlay first. Open DLNA and press Start. Choose AirBridge DLNA in a compatible media controller.</string>
+    <string name="dlna_open">Open DLNA</string>
+    <string name="dlna_stopped">Receiver stopped</string>
+    <string name="dlna_warning">Trusted home network only. Any device on this subnet can control playback while enabled.</string>
+    <string name="dlna_ready">Ready: AirBridge DLNA · %1$s</string>
+    <string name="dlna_error">Unable to start DLNA. Check local network permission, IPv4 and multicast.</string>
+    <string name="dlna_play_pause">Play / pause</string>
+    <string name="dlna_playing">Playing local media</string>
+    <string name="dlna_media_error">Media unavailable or format not supported.</string>
+    <string name="dlna_timeline">Playback position</string>
+    <string name="dlna_rewind">−10 s</string>
+    <string name="dlna_forward">+10 s</string>
+    <string name="dlna_play_only">Play</string>
+    <string name="dlna_pause_only">Pause</string>
+</resources>

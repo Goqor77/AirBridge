@@ -38,6 +38,7 @@ typedef struct {
     int require_pin;
     char *registered_keys[16];
     int registered_count;
+    pthread_mutex_t registered_lock;
     /* playback info snapshot pushed by kotlin, read on the native httpd thread */
     pthread_mutex_t playback_info_lock;
     double playback_position;

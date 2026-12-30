@@ -22,6 +22,11 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+    </queries>
+
     <application
         android:name="io.github.jqssun.airplay.AirPlayApp"
         android:allowBackup="false"
@@ -45,6 +50,25 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <meta-data android:name="com.google.android.gms.cast.tv.RECEIVER_OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="io.github.jqssun.airplay.castconnect.BridgeCastOptions" />
+        <activity android:name="io.github.jqssun.airplay.castconnect.CastActivity" android:exported="true" android:launchMode="singleTop" android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="com.google.android.gms.cast.tv.action.LAUNCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.cast.tv.action.LOAD" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="io.github.jqssun.airplay.miracast.MiracastActivity" android:exported="false" android:screenOrientation="landscape" />
+
+        <activity android:name="io.github.jqssun.airplay.dlna.DlnaActivity" android:exported="false" android:screenOrientation="landscape" />
+
+        <activity android:name="io.github.jqssun.airplay.pc.PcMirrorActivity" android:exported="false" android:screenOrientation="landscape" />
 
         <service
             android:name="io.github.jqssun.airplay.service.AirPlayService"

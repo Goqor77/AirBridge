@@ -6,3 +6,6 @@
 
 # Keep NativeBridge native methods
 -keep class io.github.jqssun.airplay.bridge.NativeBridge { *; }
+
+# Cast SDK instantiates provider by manifest class name.
+-keep class io.github.jqssun.airplay.castconnect.BridgeCastOptions { *; }

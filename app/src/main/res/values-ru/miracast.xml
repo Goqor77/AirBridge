@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mira_title">Miracast · Системный приёмник</string>
+    <string name="mira_limit">Используется приёмник из прошивки телевизора. Самостоятельного сервера Miracast в AirBridge нет.</string>
+    <string name="mira_direct_yes">Wi-Fi Direct: поддерживается (это не подтверждает Miracast)</string>
+    <string name="mira_direct_no">Wi-Fi Direct: прошивка не сообщает о поддержке</string>
+    <string name="mira_wifi_on">Wi-Fi: включён</string>
+    <string name="mira_wifi_off">Wi-Fi: выключен или недоступен</string>
+    <string name="mira_stop_airplay">Перед запуском приёмника остановите AirPlay.</string>
+    <string name="mira_none">Возможный приёмник не найден. Можно проверить другие системные приложения.</string>
+    <string name="mira_found">Возможных приёмников: %1$d. Совместимость не подтверждена.</string>
+    <string name="mira_wifi_settings">Открыть настройки Wi-Fi</string>
+    <string name="mira_hide_all">Только возможные приёмники</string>
+    <string name="mira_show_all">Показать все запускаемые системные приложения</string>
+    <string name="mira_sender_hint">Откройте приёмник телевизора, затем нажмите Win + K на Windows или Smart View на совместимом Android.</string>
+    <string name="mira_back">Назад</string>
+    <string name="mira_confirm">Открыть системное приложение? Оно может не быть приёмником Miracast. Следуйте подсказкам прошивки.</string>
+    <string name="mira_launch_error">Не удалось открыть системное приложение.</string>
+    <string name="mira_open">Открыть инструменты Miracast</string>
+</resources>

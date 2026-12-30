@@ -56,6 +56,7 @@ data class DebugInfo(
     val videoFrames: Long = 0,
     val droppedFrames: Long = 0,
     val framePacingJitterUs: Long = 0,
+    val pacingResets: Long = 0,
     val audioCodec: String = "",
     val serverVolume: Int = 100,
     val clientVolume: Int = 100,
@@ -286,6 +287,7 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     }
 
     fun refreshDiscovery() { service?.refreshDiscovery() }
+    fun resetPairing() { service?.resetPairing() }
 
     fun stopServer() {
         service?.stopServer()

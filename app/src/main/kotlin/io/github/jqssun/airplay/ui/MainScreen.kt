@@ -83,6 +83,7 @@ import kotlinx.coroutines.delay
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
     OVERVIEW(R.string.tab_overview, Icons.Default.Cast),
+    DEVICES(R.string.bridge_devices, Icons.Default.Devices),
     LOGS(R.string.tab_logs, Icons.AutoMirrored.Filled.Article),
     SETTINGS(R.string.tab_settings, Icons.Default.Settings)
 }
@@ -105,6 +106,8 @@ fun MainScreen(
     val videoSessionPending by viewModel.videoSessionPending.collectAsState()
     val mirroringActive by viewModel.mirroringActive.collectAsState()
     val autoFullscreen by viewModel.pref(Prefs.AUTO_FULLSCREEN).collectAsState()
+    val seekSeconds by viewModel.pref(Prefs.REMOTE_SEEK_SECONDS).collectAsState()
+    val remoteSeekMs = seekSeconds * 1000L
 
     // don't use movableContentOf: moving AndroidView across subcomposition boundaries makes it crash on reparent
     val video: @Composable () -> Unit = {
@@ -283,7 +286,7 @@ fun MainScreen(
                             controlsVisible = overlayVisible,
                             controlsLocked = controlsLocked,
                             isPlayPauseFocused = isPlayPauseFocused,
-                            seekIncrementMs = TapGestureState.SEEK_INCREMENT_MS,
+                            seekIncrementMs = remoteSeekMs,
                             viewModel = viewModel,
                             showControls = { viewModel.showVideoOverlay() },
                             unlockControls = {
@@ -459,11 +462,11 @@ fun MainScreen(
                             .focusProperties { up = playPauseFocusRequester }
                             .dpadAdjust(
                                 onLeft = {
-                                    viewModel.seekVideoBy(-TapGestureState.SEEK_INCREMENT_MS)
+                                    viewModel.seekVideoBy(-remoteSeekMs)
                                     viewModel.showVideoOverlay()
                                 },
                                 onRight = {
-                                    viewModel.seekVideoBy(TapGestureState.SEEK_INCREMENT_MS)
+                                    viewModel.seekVideoBy(remoteSeekMs)
                                     viewModel.showVideoOverlay()
                                 }
                             )
@@ -516,7 +519,7 @@ fun MainScreen(
             onPip = onPip
         )
     } else if (isTv() && tab == Tab.OVERVIEW && connections == 0 && !viewModel.pref(Prefs.IDLE_PREVIEW).collectAsState().value) {
-        BridgeHome(viewModel, onLocalNetwork, { tab = Tab.SETTINGS }, { tab = Tab.LOGS })
+        BridgeHome(viewModel, onLocalNetwork, { tab = Tab.SETTINGS }, { tab = Tab.LOGS }, { tab = Tab.DEVICES })
     } else {
         BackHandler(tab != Tab.OVERVIEW) { tab = Tab.OVERVIEW }
         Scaffold(
@@ -562,10 +565,11 @@ fun MainScreen(
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
                 )
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.dismissPin() }) { Text(stringResource(R.string.btn_ok)) }
+                TextButton(onClick = { viewModel.dismissPin() }, modifier = Modifier.dpadFocus()) { Text(stringResource(R.string.btn_ok)) }
             }
         )
     }
@@ -587,6 +591,7 @@ private fun TabContent(
             viewModel, video,
             onFullscreen = onFullscreen, onPip = onPip, onLocalNetwork = onLocalNetwork, showAudioMode = showAudioMode
         )
+        Tab.DEVICES -> BridgeDevices(viewModel)
         Tab.LOGS -> LogsScreen(viewModel)
         Tab.SETTINGS -> if (isTv()) BridgeSettings(viewModel) else SettingsScreen(viewModel)
     }
@@ -1104,6 +1109,7 @@ private fun debugOverlaySections(context: Context, info: DebugInfo): List<DebugS
             add(context.getString(R.string.debug_fps_bitrate, info.videoFps, info.bitrateStr))
             add(context.getString(R.string.debug_frames_drops, info.videoFrames, info.droppedFrames))
             add(context.getString(R.string.debug_jitter, info.jitterStr))
+            add(context.getString(R.string.bridge_pacing_resets, info.pacingResets))
         }
     }.takeIf { it.isNotEmpty() }?.let { add(DebugSection(context.getString(R.string.debug_section_video), it)) }
 

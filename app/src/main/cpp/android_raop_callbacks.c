@@ -39,6 +39,7 @@ void android_callbacks_init(android_callback_ctx_t *ctx, JNIEnv *env, jobject ca
     ctx->audio_engine = NULL;
     memset(ctx->registered_keys, 0, sizeof(ctx->registered_keys));
 
+    pthread_mutex_init(&ctx->registered_lock, NULL);
     pthread_mutex_init(&ctx->playback_info_lock, NULL);
     pthread_cond_init(&ctx->play_ready_cond, NULL);
     ctx->play_ready = 0;
@@ -83,6 +84,7 @@ void android_callbacks_destroy(android_callback_ctx_t *ctx, JNIEnv *env) {
     }
     ctx->registered_count = 0;
     pthread_cond_destroy(&ctx->play_ready_cond);
+    pthread_mutex_destroy(&ctx->registered_lock);
     pthread_mutex_destroy(&ctx->playback_info_lock);
 }
 
@@ -283,27 +285,38 @@ static void _mirror_video_running(void *cls, bool running) {
 static void _register_client(void *cls, const char *device_id, const char *pk_str, const char *name) {
     android_callback_ctx_t *ctx = (android_callback_ctx_t *)cls;
     (void)device_id; (void)name;
-    if (ctx->registered_count >= 16) return;
+    if (!pk_str || !*pk_str) return;
+    pthread_mutex_lock(&ctx->registered_lock);
     for (int i = 0; i < ctx->registered_count; i++) {
-        if (ctx->registered_keys[i] && strcmp(ctx->registered_keys[i], pk_str) == 0) return;
+        if (strcmp(ctx->registered_keys[i], pk_str) == 0) {
+            pthread_mutex_unlock(&ctx->registered_lock);
+            return;
+        }
     }
-    ctx->registered_keys[ctx->registered_count++] = strdup(pk_str);
-    LOGI("registered client pk (slot %d)", ctx->registered_count);
+    if (ctx->registered_count < 16) {
+        char *copy = strdup(pk_str);
+        if (copy) ctx->registered_keys[ctx->registered_count++] = copy;
+    }
+    pthread_mutex_unlock(&ctx->registered_lock);
 }
 
 static bool _check_register(void *cls, const char *pk_str) {
     android_callback_ctx_t *ctx = (android_callback_ctx_t *)cls;
+    if (!pk_str || !*pk_str) return false;
+    bool found = false;
+    pthread_mutex_lock(&ctx->registered_lock);
     for (int i = 0; i < ctx->registered_count; i++) {
-        if (ctx->registered_keys[i] && strcmp(ctx->registered_keys[i], pk_str) == 0) return true;
+        if (strcmp(ctx->registered_keys[i], pk_str) == 0) { found = true; break; }
     }
-    return false;
+    pthread_mutex_unlock(&ctx->registered_lock);
+    return found;
 }
 
 /* --- AirPlay Video (HLS) playback callbacks --- */
 
 static void _video_play(void *cls, const char *location, const float start_position) {
     android_callback_ctx_t *ctx = (android_callback_ctx_t *)cls;
-    LOGI("video_play: %s @ %.2fs", location ? location : "(null)", start_position);
+    LOGI("video_play @ %.2fs", start_position);
     pthread_mutex_lock(&ctx->playback_info_lock);
     ctx->play_ready = 0;
     pthread_mutex_unlock(&ctx->playback_info_lock);
